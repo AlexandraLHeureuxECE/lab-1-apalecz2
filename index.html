@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <style>
+        /* CSS Styles */
+        :root {
+            --board-color: #2c3e50;
+            --x-color: #e74c3c;
+            --o-color: #3498db;
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            margin: 0;
+            color: var(--text-color);
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            color: var(--text-color);
+        }
+
+        .status {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            height: 1.5em; /* Prevent layout shift */
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background-color: var(--board-color);
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cell {
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.2s, color 0.2s;
+            user-select: none; /* Prevent text selection */
+        }
+
+        .cell:hover {
+            background-color: #ecf0f1;
+        }
+
+        .cell.x {
+            color: var(--x-color);
+        }
+
+        .cell.o {
+            color: var(--o-color);
+        }
+
+        .restart-btn {
+            margin-top: 25px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            background-color: var(--board-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .restart-btn:hover {
+            background-color: #34495e;
+        }
+
+        .customization-panel {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 300px;
+            backdrop-filter: blur(10px);
+        }
+
+        body.dark-mode .customization-panel {
+            background-color: rgba(44, 62, 80, 0.95);
+            color: white;
+        }
+
+        .customization-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        body.dark-mode .customization-title {
+            color: #ecf0f1;
+        }
+
+        .color-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .color-option label {
+            font-weight: 500;
+            min-width: 120px;
+            text-align: left;
+        }
+
+        body.dark-mode .color-option label {
+            color: #ecf0f1;
+        }
+
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(52, 73, 94, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            background-color: rgba(236, 240, 241, 0.1);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+            background-color: #bdc3c7;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: #3498db;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 21px;
+            height: 21px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(25px);
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 35px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .color-picker:hover {
+            transform: scale(1.1);
+        }
+
+        .preset-colors {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .preset-button {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.1s;
+        }
+
+        .preset-button:hover {
+            transform: scale(1.2);
+            border-color: #999;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 400px) {
+            .game-board {
+                grid-template-columns: repeat(3, 80px);
+                grid-template-rows: repeat(3, 80px);
+            }
+            .cell {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tic-Tac-Toe</h1>
+    
+    <div class="status" id="status">Player X's turn</div>
+
+    <div class="game-board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <button class="restart-btn" id="restartBtn">Restart Game</button>
+
+    <div class="customization-panel">
+        <div class="customization-title">Customize Appearance</div>
+        
+        <div class="color-option">
+            <label for="boardColor">Board Color:</label>
+            <input type="color" id="boardColor" class="color-picker" value="#2c3e50">
+        </div>
+        
+        <div class="color-option">
+            <label for="xColor">X Color:</label>
+            <input type="color" id="xColor" class="color-picker" value="#e74c3c">
+        </div>
+        
+        <div class="color-option">
+            <label for="oColor">O Color:</label>
+            <input type="color" id="oColor" class="color-picker" value="#3498db">
+        </div>
+        
+        <div class="dark-mode-toggle">
+            <span>🌞</span>
+            <div class="toggle-switch" id="darkModeToggle">
+                <div class="toggle-slider"></div>
+            </div>
+            <span>🌙</span>
+        </div>
+        
+        <div style="margin-top: 10px;">
+            <div style="font-size: 0.9rem; margin-bottom: 8px; color: #666;">Quick Themes:</div>
+            <div class="preset-colors">
+                <div class="preset-button" style="background: linear-gradient(45deg, #2c3e50, #e74c3c, #3498db);" 
+                     data-theme="default" title="Default"></div>
+                <div class="preset-button" style="background: linear-gradient(45deg, #8e44ad, #f39c12, #e67e22);" 
+                     data-theme="sunset" title="Sunset"></div>
+                <div class="preset-button" style="background: linear-gradient(45deg, #2c3e50, #27ae60, #e74c3c);" 
+                     data-theme="nature" title="Nature"></div>
+                <div class="preset-button" style="background: linear-gradient(45deg, #34495e, #ff6b6b, #4ecdc4);" 
+                     data-theme="ocean" title="Ocean"></div>
+                <div class="preset-button" style="background: linear-gradient(45deg, #2c2c2c, #ff4757, #5352ed);" 
+                     data-theme="neon" title="Neon"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* JavaScript Logic */
+        
+        // State variables
+        let currentPlayer = "X";
+        let gameActive = true;
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+
+        // UI Elements
+        const statusDisplay = document.getElementById('status');
+        const cells = document.querySelectorAll('.cell');
+        const restartBtn = document.getElementById('restartBtn');
+        const boardColorPicker = document.getElementById('boardColor');
+        const xColorPicker = document.getElementById('xColor');
+        const oColorPicker = document.getElementById('oColor');
+        const presetButtons = document.querySelectorAll('.preset-button');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+
+        // Winning combinations (indices of the grid)
+        const winningConditions = [
+            [0, 1, 2], // Top row
+            [3, 4, 5], // Middle row
+            [6, 7, 8], // Bottom row
+            [0, 3, 6], // Left column
+            [1, 4, 7], // Middle column
+            [2, 5, 8], // Right column
+            [0, 4, 8], // Diagonal top-left to bottom-right
+            [2, 4, 6]  // Diagonal top-right to bottom-left
+        ];
+
+        // Messages
+        const winningMessage = () => `Player ${currentPlayer} has won!`;
+        const drawMessage = () => `Game ended in a draw!`;
+        const turnMessage = () => `Player ${currentPlayer}'s turn`;
+
+        // Handle cell click
+        function handleCellClick(clickedCellEvent) {
+            const clickedCell = clickedCellEvent.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            // Ignore click if cell is already filled or game is paused/over
+            if (gameState[clickedCellIndex] !== "" || !gameActive) {
+                return;
+            }
+
+            handleCellPlayed(clickedCell, clickedCellIndex);
+            handleResultValidation();
+        }
+
+        // Update internal state and UI
+        function handleCellPlayed(clickedCell, clickedCellIndex) {
+            gameState[clickedCellIndex] = currentPlayer;
+            clickedCell.textContent = currentPlayer;
+            
+            // Add specific class for styling colors
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+        }
+
+        // Check for Win or Draw
+        function handleResultValidation() {
+            let roundWon = false;
+            
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                let a = gameState[winCondition[0]];
+                let b = gameState[winCondition[1]];
+                let c = gameState[winCondition[2]];
+
+                if (a === '' || b === '' || c === '') {
+                    continue;
+                }
+                if (a === b && b === c) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusDisplay.textContent = winningMessage();
+                gameActive = false;
+                return;
+            }
+
+            // Check for draw (no empty strings left in state)
+            let roundDraw = !gameState.includes("");
+            if (roundDraw) {
+                statusDisplay.textContent = drawMessage();
+                gameActive = false;
+                return;
+            }
+
+            // Switch player and continue
+            handlePlayerChange();
+        }
+
+        // Switch turns
+        function handlePlayerChange() {
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusDisplay.textContent = turnMessage();
+        }
+
+        // Color customization functions
+        function updateColors() {
+            const root = document.documentElement;
+            root.style.setProperty('--board-color', boardColorPicker.value);
+            root.style.setProperty('--x-color', xColorPicker.value);
+            root.style.setProperty('--o-color', oColorPicker.value);
+        }
+
+        function applyTheme(theme) {
+            const themes = {
+                default: { board: '#2c3e50', x: '#e74c3c', o: '#3498db' },
+                sunset: { board: '#8e44ad', x: '#f39c12', o: '#e67e22' },
+                nature: { board: '#2c3e50', x: '#27ae60', o: '#e74c3c' },
+                ocean: { board: '#34495e', x: '#ff6b6b', o: '#4ecdc4' },
+                neon: { board: '#2c2c2c', x: '#ff4757', o: '#5352ed' }
+            };
+            
+            if (themes[theme]) {
+                const colors = themes[theme];
+                boardColorPicker.value = colors.board;
+                xColorPicker.value = colors.x;
+                oColorPicker.value = colors.o;
+                updateColors();
+            }
+        }
+
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const body = document.body;
+            const root = document.documentElement;
+            const isActive = darkModeToggle.classList.contains('active');
+            
+            if (isActive) {
+                // Switch to light mode
+                body.classList.remove('dark-mode');
+                darkModeToggle.classList.remove('active');
+                root.style.setProperty('--bg-color', '#f4f4f9');
+                root.style.setProperty('--text-color', '#333');
+            } else {
+                // Switch to dark mode
+                body.classList.add('dark-mode');
+                darkModeToggle.classList.add('active');
+                root.style.setProperty('--bg-color', '#1a1a1a');
+                root.style.setProperty('--text-color', '#ecf0f1');
+            }
+        }
+
+        // Reset Game
+        function handleRestartGame() {
+            gameActive = true;
+            currentPlayer = "X";
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            statusDisplay.textContent = turnMessage();
+            
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove('x', 'o'); // Remove color classes
+            });
+        }
+
+        // Event Listeners
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        restartBtn.addEventListener('click', handleRestartGame);
+        
+        // Customization event listeners
+        boardColorPicker.addEventListener('input', updateColors);
+        xColorPicker.addEventListener('input', updateColors);
+        oColorPicker.addEventListener('input', updateColors);
+        
+        presetButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const theme = button.getAttribute('data-theme');
+                applyTheme(theme);
+            });
+        });
+        
+        // Dark mode toggle
+        darkModeToggle.addEventListener('click', toggleDarkMode);
+    </script>
+</body>
+</html>
